@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>ESP32 IoT Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #1a1a2e;
+      color: white;
+      text-align: center;
+      padding-top: 50px;
+    }
+
+    .card {
+      background: #16213e;
+      padding: 30px;
+      border-radius: 15px;
+      display: inline-block;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .status {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #f8b400;
+    }
+
+    button {
+      padding: 15px 25px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 10px;
+      color: white;
+    }
+
+    .on {
+      background: #4CAF50;
+    }
+
+    .off {
+      background: #e94560;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="card">
+    <h2>💡 Điều khiển đèn IoT</h2>
+
+```
+<div class="status">
+  Trạng thái: <span id="state">Đang tải...</span>
+</div>
+
+<button class="on" onclick="setLED('on')">BẬT</button>
+<button class="off" onclick="setLED('off')">TẮT</button>
+```
+
+  </div>
+
+  <script>
+    const firebaseURL = "https://fir-esp32-2ce2d-default-rtdb.asia-southeast1.firebasedatabase.app/led.json";
+
+    function setLED(value) {
+      document.getElementById("state").innerText = "Đang gửi...";
+      
+      fetch(firebaseURL, {
+        method: "PUT",
+        body: JSON.stringify(value)
+      }).then(() => {
+        document.getElementById("state").innerText = value.toUpperCase();
+      });
+    }
+
+    // Lấy trạng thái hiện tại (auto load)
+    function getStatus() {
+      fetch(firebaseURL)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("state").innerText = data.toUpperCase();
+        });
+    }
+
+    // load khi mở trang
+    getStatus();
+
+    // cập nhật mỗi 2 giây (giống realtime)
+    setInterval(getStatus, 2000);
+  </script>
+
+</body>
+</html>
